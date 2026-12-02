@@ -38,9 +38,9 @@ jobs:
           from pathlib import Path
           p = Path("project/app/src/main/java/com/nothing/collector/CollectorWidget.kt")
           s = p.read_text()
-          s = s.replace("import android.content.Context", "import android.content.Context\nimport android.content.Intent")
+          s = s.replace("import android.content.Context", "import android.content.Context\\nimport android.content.Intent")
           if "import androidx.glance.unit.dp" not in s:
-              s = s.replace("import androidx.glance.unit.ColorProvider", "import androidx.glance.unit.ColorProvider\nimport androidx.glance.unit.dp")
+              s = s.replace("package com.nothing.collector", "package com.nothing.collector\\n\\nimport androidx.glance.unit.dp", 1)
           s = s.replace(".clickable(actionStartActivity<MainActivity>())", ".clickable(actionStartActivity(Intent(context, MainActivity::class.java)))")
           s = s.replace("android.graphics.Color.White", "android.graphics.Color.WHITE")
           p.write_text(s)
