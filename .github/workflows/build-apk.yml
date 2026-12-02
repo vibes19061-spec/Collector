@@ -72,6 +72,15 @@ jobs:
           p.write_text(s)
           PY
 
+      - name: Inspect patched widget and dependencies
+        run: |
+          echo "===== CollectorWidget.kt ====="
+          nl -ba project/app/src/main/java/com/nothing/collector/CollectorWidget.kt | sed -n '1,180p'
+          echo "===== app/build.gradle.kts ====="
+          nl -ba project/app/build.gradle.kts | sed -n '1,220p'
+          echo "===== settings.gradle.kts ====="
+          sed -n '1,180p' project/settings.gradle.kts
+
       - name: Build debug APK
         run: gradle -p project --no-daemon :app:assembleDebug
 
