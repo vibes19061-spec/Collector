@@ -1,0 +1,46 @@
+
+name: Build Collector APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract Collector
+        run: |
+          mkdir project
+          ARCHIVE=$(find . -maxdepth 1 -iname '*.zip' | head -n 1)
+          test -n "$ARCHIVE"
+          unzip -q "$ARCHIVE" -d project
+          test -f project/settings.gradle.kts
+
+      - name: Build APK
+        run: gradle -p project --no-daemon :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Collector-debug-apk
+          path: project/app/build/outputs/apk/debug/app-debug.apk
