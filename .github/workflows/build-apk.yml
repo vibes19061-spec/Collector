@@ -29,39 +29,34 @@ jobs:
       - name: Extract Collector project
         run: |
           mkdir project
-          if [ -f CollectorAndroid_GitHubBuild_FIXED.zip ]; then
-            ARCHIVE=CollectorAndroid_GitHubBuild_FIXED.zip
-          else
-            ARCHIVE=$(find . -maxdepth 1 -iname '*.zip' | head -n 1)
-          fi
-          test -n "$ARCHIVE"
-          unzip -q "$ARCHIVE" -d project
+          unzip -q CollectorAndroid_GitHubBuild_FIXED.zip -d project
           test -f project/settings.gradle.kts
 
-      - name: Set Java compiler target to 17
+      - name: Align Java compiler target
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p = Path("project/app/build.gradle.kts")
           s = p.read_text()
           if "compileOptions" not in s:
-              s = s.replace(
-                  "android {",
-                  """android {
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-          """,
-                  1
-              )
+              s = s.replace("android {", """android {
+                  compileOptions {
+                      sourceCompatibility = JavaVersion.VERSION_17
+                      targetCompatibility = JavaVersion.VERSION_17
+                  }
+              """, 1)
           p.write_text(s)
           PY
+
+      - name: Inspect widget source
+        run: |
+          sed -n '1,120p' project/app/src/main/java/com/nothing/collector/CollectorWidget.kt
 
       - name: Build debug APK
         run: gradle -p project --no-daemon :app:assembleDebug
 
       - name: Upload APK artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: Collector-debug-apk
