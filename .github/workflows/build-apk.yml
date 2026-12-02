@@ -42,9 +42,9 @@ jobs:
           if not any(line.strip() == "import android.content.Intent" for line in lines):
               i = next(i for i, line in enumerate(lines) if line.startswith("import android.content.Context"))
               lines.insert(i + 1, "import android.content.Intent")
-          if not any(line.strip() == "import androidx.glance.unit.dp" for line in lines):
+          if not any(line.strip() == "import androidx.compose.ui.unit.dp" for line in lines):
               i = next(i for i, line in enumerate(lines) if line.startswith("package "))
-              lines.insert(i + 1, "import androidx.glance.unit.dp")
+              lines.insert(i + 1, "import androidx.compose.ui.unit.dp")
           s = "\n".join(lines) + "\n"
           s = s.replace(".clickable(actionStartActivity<MainActivity>())", ".clickable(actionStartActivity(Intent(context, MainActivity::class.java)))")
           s = s.replace("android.graphics.Color.White", "android.graphics.Color.WHITE")
