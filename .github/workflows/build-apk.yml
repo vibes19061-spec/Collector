@@ -57,6 +57,11 @@ jobs:
           from pathlib import Path
           p = Path("project/app/build.gradle.kts")
           s = p.read_text()
+          lines = s.splitlines()
+          if not any("androidx.glance:glance:" in line for line in lines):
+              i = next(i for i, line in enumerate(lines) if line.strip() == "dependencies {")
+              lines.insert(i + 1, '    implementation("androidx.glance:glance:1.1.1")')
+          s = "\n".join(lines) + "\n"
           if "compileOptions" not in s:
               s = s.replace("android {", """android {
                   compileOptions {
