@@ -32,6 +32,20 @@ jobs:
           unzip -q CollectorAndroid_GitHubBuild_FIXED.zip -d project
           test -f project/settings.gradle.kts
 
+      - name: Fix Android widget Kotlin source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("project/app/src/main/java/com/nothing/collector/CollectorWidget.kt")
+          s = p.read_text()
+          s = s.replace("import android.content.Context", "import android.content.Context\nimport android.content.Intent")
+          if "import androidx.glance.unit.dp" not in s:
+              s = s.replace("import androidx.glance.unit.ColorProvider", "import androidx.glance.unit.ColorProvider\nimport androidx.glance.unit.dp")
+          s = s.replace(".clickable(actionStartActivity<MainActivity>())", ".clickable(actionStartActivity(Intent(context, MainActivity::class.java)))")
+          s = s.replace("android.graphics.Color.White", "android.graphics.Color.WHITE")
+          p.write_text(s)
+          PY
+
       - name: Align Java compiler target
         run: |
           python3 - <<'PY'
@@ -47,10 +61,6 @@ jobs:
               """, 1)
           p.write_text(s)
           PY
-
-      - name: Inspect widget source
-        run: |
-          sed -n '1,120p' project/app/src/main/java/com/nothing/collector/CollectorWidget.kt
 
       - name: Build debug APK
         run: gradle -p project --no-daemon :app:assembleDebug
